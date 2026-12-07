@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>26-27_T2_S5_M514_L6 • Term-2 Maths &amp; Story (Level 6)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap');
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0b1120;
+      color: #f8fafc;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+
+    .card-box {
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .option-btn {
+      background: #1e293b;
+      border: 1.5px solid #334155;
+      color: #f8fafc;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-align: left;
+      transition: all 0.14s ease;
+      cursor: pointer;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: #38bdf8;
+      background: #0f2942;
+      transform: translateY(-1px);
+    }
+
+    .option-btn.selected {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.22);
+      color: #e0f2fe;
+    }
+
+    .option-btn.correct {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.24);
+      color: #a7f3d0;
+    }
+
+    .option-btn.wrong {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.22);
+      color: #fecaca;
+    }
+  </style>
+</head>
+<body class="flex flex-col">
+
+  <!-- Top Bar -->
+  <header class="bg-slate-900/95 border-b border-slate-800 px-3 py-2 sm:px-5 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-30">
+    <div class="flex items-center gap-2.5">
+      <a href="index.html" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700">
+        &larr; Home
+      </a>
+      <div>
+        <div class="text-xs sm:text-sm font-black text-white">
+          M514 &bull; Level 6 <span id="headerTrialBadge" class="ml-1 px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[11px]">Day1</span>
+        </div>
+        <div class="text-[11px] text-slate-400 font-semibold">
+          Student: <span id="headerStuInfo" class="text-sky-300 font-mono">5B15</span> &bull;
+          Time: <span id="headerTimer" class="text-amber-300 font-mono">00:00:00</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <div id="trialSelectorGroup" class="flex items-center gap-1 bg-slate-800 p-1 rounded-lg border border-slate-700">
+        <button type="button" onclick="selectTrial(1)" data-trial-btn="1" class="trial-pill px-2.5 py-1 rounded text-xs font-extrabold cursor-pointer bg-emerald-600 text-white">Day1</button>
+        <button type="button" onclick="selectTrial(2)" data-trial-btn="2" class="trial-pill px-2.5 py-1 rounded text-xs font-extrabold cursor-pointer text-slate-300 hover:bg-slate-700">Day2</button>
+        <button type="button" onclick="selectTrial(3)" data-trial-btn="3" class="trial-pill px-2.5 py-1 rounded text-xs font-extrabold cursor-pointer text-slate-300 hover:bg-slate-700">Day3</button>
+      </div>
+      <button type="button" onclick="toggleFullScreen()" title="Toggle Fullscreen"
+        class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-sky-300 hover:bg-slate-700 border border-slate-700 cursor-pointer">
+        [ ]
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto p-3 sm:p-5 space-y-4">
+
+    <!-- Progress Strip -->
+    <div class="card-box p-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="text-xs font-bold text-slate-300">
+        Question <span id="qIndexLabel" class="text-sky-400 font-black">1</span> of <span id="qTotalLabel" class="font-black">6</span>
+      </div>
+      <div class="flex-1 max-w-xs bg-slate-800 h-2.5 rounded-full overflow-hidden mx-2">
+        <div id="progressBarFill" class="bg-emerald-500 h-full transition-all duration-200" style="width: 16.6%;"></div>
+      </div>
+      <div class="text-xs font-mono font-bold text-emerald-300">
+        Score: <span id="liveScoreLabel">0</span>/<span id="liveMaxLabel">6</span>
+      </div>
+    </div>
+
+    <!-- Active Question Card -->
+    <div id="questionCard" class="card-box p-4 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <span id="qSectionTag" class="px-2.5 py-0.5 rounded-md bg-sky-500/20 border border-sky-500/40 text-sky-300 text-xs font-extrabold">
+          Section 6.4 &bull; Capacity &amp; Volume (L &amp; mL)
+        </span>
+        <span id="qTrialNote" class="text-xs font-mono text-slate-400">Day1 (Trial 1)</span>
+      </div>
+
+      <h2 id="questionPrompt" class="text-base sm:text-lg font-extrabold text-white leading-snug"></h2>
+
+      <div id="questionContextBox" class="hidden bg-slate-900/90 border border-slate-800 rounded-xl p-3 text-xs sm:text-sm text-slate-200 leading-relaxed"></div>
+
+      <div id="optionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+      <div id="feedbackBanner" class="hidden rounded-xl p-3 text-xs sm:text-sm font-bold"></div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+        <button type="button" onclick="prevQuestion()" id="prevBtn"
+          class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-800 hover:bg-slate-700 text-slate-300 disabled:opacity-40 cursor-pointer">
+          &larr; Previous
+        </button>
+        <button type="button" onclick="nextOrFinish()" id="nextBtn"
+          class="px-4 py-2 rounded-xl text-xs font-black bg-sky-600 hover:bg-sky-500 text-white cursor-pointer">
+          Next &rarr;
+        </button>
+      </div>
+    </div>
+
+    <!-- Summary & Submit Card -->
+    <div id="summaryCard" class="card-box p-4 sm:p-6 hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-xs font-black uppercase text-emerald-400">Level 6 Completed</span>
+          <h2 class="text-lg sm:text-xl font-black text-white">
+            <span id="summaryDayLabel">Day1</span> Result &bull; <span id="summaryScoreText" class="text-emerald-400">0/6 (0%)</span>
+          </h2>
+        </div>
+        <div class="text-right font-mono text-xs text-slate-300">
+          Used Time: <strong id="summaryUsedTime" class="text-amber-300">00:00:00</strong>
+        </div>
+      </div>
+
+      <div id="submitStatusBox" class="rounded-xl p-3 text-xs sm:text-sm font-bold bg-slate-900 border border-slate-700 text-sky-300">
+        Ready to record your submission to Google Sheet.
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+        <button type="button" onclick="submitLevelResult(true)" id="submitResultBtn"
+          class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black bg-emerald-600 hover:bg-emerald-500 text-white shadow cursor-pointer">
+          Save Result to Sheet
+        </button>
+
+        <div class="flex items-center gap-2">
+          <a href="26-27_T2_S5_M514_L7.html" id="nextLevelLink"
+            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black bg-sky-600 hover:bg-sky-500 text-white shadow">
+            Next Level (L7) &rarr;
+          </a>
+          <a href="index.html"
+            class="px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+            Back to Home
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz7T7bX5DWDRxYPFvJEjNCDSrGRhwzvdJEMhG_We4NX6EGUDpY-yLsbo2NsFLCKIndP/exec";
+    const SHEET_ID = "1NS4mHUb_pouzET4ugHOEjC-gI1L8WtcEyh9RwuuZ04g";
+    const GAME_CODE = "M514";
+    const LEVEL_NUM = 6;
+    const ACTIVITY_CODE = "6.1";
+    const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+
+    // 3 Trials per Level: Day1, Day2, Day3 (6 questions per trial)
+    const TRIAL_BANKS = {
+      1: {
+        dayLabel: "Day1",
+        questions: [
+          {
+            section: "6.4 • Volume Fractions",
+            prompt: "How many millilitres equal 1/2 litre?",
+            context: "1 L = 1,000 mL",
+            options: ["250 mL", "500 mL", "750 mL", "200 mL"],
+            answerIndex: 1
+          },
+          {
+            section: "6.4 • Volume Fractions",
+            prompt: "250 mL is which fraction of 1 litre?",
+            context: "",
+            options: ["1/2 L", "1/4 L", "3/4 L", "1/5 L"],
+            answerIndex: 1
+          },
+          {
+            section: "6.4 • Volume Fractions",
+            prompt: "750 mL is equal to which fraction of 1 litre?",
+            context: "",
+            options: ["1/4 L", "3/4 L", "1/2 L", "2/5 L"],
+            answerIndex: 1
+          },
+          {
+            section: "6.4 • Mixed Capacity",
+            prompt: "Convert 3 L 500 mL into millilitres.",
+            context: "",
+            options: ["3,050 mL", "3,500 mL", "3,250 mL", "5,300 mL"],
+            answerIndex: 1
+          },
+          {
+            section: "6.4 • Adding Milk",
+            prompt: "Morning milk delivered is 2 L 250 mL and evening milk is 1 L 500 mL. Total milk =",
+            context: "",
+            options: ["3 L 650 mL", "3 L 750 mL", "4 L 250 mL", "3 L 250 mL"],
+            answerIndex: 1
+          },
+          {
+            section: "Uthaman Story Sequence",
+            prompt: "In Uthaman's water-saving activity, what does he do AFTER collecting rainwater in a drum?",
+            context: "Collects rainwater in drum → measures with mug → waters potted plants → covers drum.",
+            options: ["Collects rainwater in drum", "Measures with mug", "Wakes up late", "Goes to sleep"],
+            answerIndex: 1
+          }
+        ]
+      },
+      2: {
+        dayLabel: "Day2",
+        questions: [
+          {
+            section: "6.4 • L to mL",
+            prompt: "How many millilitres are in 5 litres?",
+            context: "1 L = 1,000 mL",
+            options: ["500 mL", "5,000 mL", "50,000 mL", "1,500 mL"],
+            answerIndex: 1
+          },
+          {
+            section: "6.4 • mL to L and mL",
+            prompt: "Convert 4,250 mL into litres and millilitres.",
+            context: "",
+            options: ["42 L 50 mL", "4 L 250 mL", "4 L 25 mL", "2 L 450 mL"],
+            answerIndex: 1
+          },
+          {
+            section: "6.4 • Fractional Litres",
+            prompt: "Write 2 L 750 mL in litres as a mixed fraction.",
+            context: "750 mL = 3/4 L",
+            options: ["2 1/2 L", "2 3/4 L", "2 1/4 L", "7 1/2 L"],
+            answerIndex: 1
+          },
+          {
+            section: "6.4 • Subtracting Oil",
+            prompt: "A tin holds 6 L of cooking oil. 2 L 500 mL is used. How much oil is left?",
+            context: "6,000 mL − 2,500 mL = 3,500 mL",
+            options: ["3 L 250 mL", "3 L 500 mL", "4 L 500 mL", "3 L 750 mL"],
+            answerIndex: 1
+          },
+          {
+            section: "6.4 • Measuring Cups",
+            prompt: "How many 250 mL cups fill a 1 L jug completely?",
+            context: "",
+            options: ["2 cups", "4 cups", "5 cups", "8 cups"],
+            answerIndex: 1
+          },
+          {
+            section: "Uthaman Story Sequence",
+            prompt: "Which step comes FIRST when Uthaman measures drinking water for the classroom?",
+            context: "(A) Pours into clean jug (B) Rinses measuring vessel with clean water (C) Notes quantity",
+            options: ["Pours into clean jug", "Rinses measuring vessel with clean water", "Packs morning breakfast", "Leaves for school assembly"],
+            answerIndex: 1
+          }
+        ]
+      },
+      3: {
+        dayLabel: "Day3",
+        questions: [
+          {
+            section: "6.4 • Fractional Litres",
+            prompt: "1 1/4 L equals how many litres and millilitres?",
+            context: "",
+            options: ["1 L 500 mL", "1 L 250 mL", "1 L 750 mL", "2 L 250 mL"],
+            answerIndex: 1
+          },
+          {
+            section: "6.4 • mL to L and mL",
+            prompt: "7,050 mL equals:",
+            context: "",
+            options: ["7 L 500 mL", "7 L 50 mL", "70 L 50 mL", "5 L 70 mL"],
+            answerIndex: 1
+          },
+          {
+            section: "6.4 • Adding Liquids",
+            prompt: "1 L 400 mL of juice + 1 L 450 mL of water =",
+            context: "",
+            options: ["2 L 750 mL", "2 L 850 mL", "3 L 850 mL", "2 L 950 mL"],
+            answerIndex: 1
+          },
+          {
+            section: "6.4 • Half Litre Packs",
+            prompt: "How many 500 mL packets make 3 litres?",
+            context: "",
+            options: ["4 packets", "6 packets", "5 packets", "8 packets"],
+            answerIndex: 1
+          },
+          {
+            section: "6.4 • Remainder Capacity",
+            prompt: "A 5 L can has 3 L 200 mL of water. How much more water is needed to fill it?",
+            context: "5,000 mL − 3,200 mL = 1,800 mL",
+            options: ["1 L 200 mL", "1 L 800 mL", "2 L 800 mL", "1 L 600 mL"],
+            answerIndex: 1
+          },
+          {
+            section: "Uthaman Story Sequence",
+            prompt: "At the end of Uthaman's water activity, what does he do?",
+            context: "",
+            options: ["Closes the tap & covers the container", "Starts morning prayer", "Packs morning breakfast", "Rings school bell"],
+            answerIndex: 0
+          }
+        ]
+      }
+    };
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const stuCode = (urlParams.get("code") || "5B15").trim().toUpperCase().slice(0, 4);
+    const stuName = (urlParams.get("name") || stuCode).trim();
+    let currentTrial = [1, 2, 3].includes(Number(urlParams.get("trial"))) ? Number(urlParams.get("trial")) : 1;
+
+    let qIndex = 0;
+    let selections = {};
+    let elapsedSec = 0;
+    let timerInterval = null;
+    let submittedOnce = false;
+
+    function getTodayDDMMMYY() {
+      const dt = new Date();
+      return (
+        String(dt.getDate()).padStart(2, "0") +
+        MONTHS[dt.getMonth()] +
+        String(dt.getFullYear()).slice(-2)
+      );
+    }
+
+    function getNowTimeHHMMSS() {
+      const dt = new Date();
+      return (
+        String(dt.getHours()).padStart(2, "0") +
+        ":" +
+        String(dt.getMinutes()).padStart(2, "0") +
+        ":" +
+        String(dt.getSeconds()).padStart(2, "0")
+      );
+    }
+
+    function formatHMS(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const hh = String(Math.floor(s / 3600)).padStart(2, "0");
+      const mm = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+      const ss = String(s % 60).padStart(2, "0");
+      return `${hh}:${mm}:${ss}`;
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function getQuestions() {
+      return (TRIAL_BANKS[currentTrial] && TRIAL_BANKS[currentTrial].questions) || TRIAL_BANKS[1].questions;
+    }
+
+    function selectTrial(tNum) {
+      currentTrial = [1, 2, 3].includes(Number(tNum)) ? Number(tNum) : 1;
+      qIndex = 0;
+      selections = {};
+      submittedOnce = false;
+      document.getElementById("summaryCard").classList.add("hidden");
+      document.getElementById("questionCard").classList.remove("hidden");
+
+      document.querySelectorAll(".trial-pill").forEach(btn => {
+        const active = Number(btn.dataset.trialBtn) === currentTrial;
+        btn.className = active
+          ? "trial-pill px-2.5 py-1 rounded text-xs font-extrabold cursor-pointer bg-emerald-600 text-white"
+          : "trial-pill px-2.5 py-1 rounded text-xs font-extrabold cursor-pointer text-slate-300 hover:bg-slate-700";
+      });
+
+      document.getElementById("headerTrialBadge").textContent = `Day${currentTrial}`;
+      renderQuestion();
+    }
+
+    function computeScore() {
+      const qs = getQuestions();
+      let score = 0;
+      qs.forEach((q, idx) => {
+        if (selections[idx] === q.answerIndex) score++;
+      });
+      return { score, maxScore: qs.length };
+    }
+
+    function updateHeaderAndProgress() {
+      const qs = getQuestions();
+      const { score, maxScore } = computeScore();
+      document.getElementById("headerStuInfo").textContent = `${stuCode} (${stuName})`;
+      document.getElementById("headerTimer").textContent = formatHMS(elapsedSec);
+      document.getElementById("qIndexLabel").textContent = String(qIndex + 1);
+      document.getElementById("qTotalLabel").textContent = String(qs.length);
+      document.getElementById("progressBarFill").style.width = `${((qIndex + 1) / qs.length) * 100}%`;
+      document.getElementById("liveScoreLabel").textContent = String(score);
+      document.getElementById("liveMaxLabel").textContent = String(maxScore);
+      document.getElementById("prevBtn").disabled = qIndex === 0;
+      document.getElementById("nextBtn").textContent = qIndex === qs.length - 1 ? "Finish & View Result" : "Next →";
+    }
+
+    function renderQuestion() {
+      const qs = getQuestions();
+      const q = qs[qIndex];
+      const chosen = selections[qIndex];
+
+      document.getElementById("qSectionTag").textContent = q.section;
+      document.getElementById("qTrialNote").textContent = `Day${currentTrial} (Trial ${currentTrial} of Level ${LEVEL_NUM})`;
+      document.getElementById("questionPrompt").textContent = q.prompt;
+
+      const ctxBox = document.getElementById("questionContextBox");
+      if (q.context) {
+        ctxBox.textContent = q.context;
+        ctxBox.classList.remove("hidden");
+      } else {
+        ctxBox.classList.add("hidden");
+      }
+
+      const optWrap = document.getElementById("optionsContainer");
+      optWrap.innerHTML = q.options.map((optText, idx) => {
+        let cls = "option-btn";
+        if (chosen !== undefined) {
+          if (idx === q.answerIndex) cls += " correct";
+          else if (idx === chosen) cls += " wrong";
+        }
+        return `
+          <button type="button" class="${cls}" onclick="chooseOption(${idx})">
+            <span class="font-mono text-sky-400 mr-2">${String.fromCharCode(65 + idx)}.</span>${optText}
+          </button>
+        `;
+      }).join("");
+
+      const fb = document.getElementById("feedbackBanner");
+      if (chosen !== undefined) {
+        fb.classList.remove("hidden");
+        if (chosen === q.answerIndex) {
+          fb.className = "rounded-xl p-3 text-xs sm:text-sm font-bold bg-emerald-500/15 border border-emerald-500/40 text-emerald-300";
+          fb.textContent = "Correct answer!";
+        } else {
+          fb.className = "rounded-xl p-3 text-xs sm:text-sm font-bold bg-rose-500/15 border border-rose-500/40 text-rose-300";
+          fb.textContent = `Not quite. Correct answer: ${q.options[q.answerIndex]}`;
+        }
+      } else {
+        fb.classList.add("hidden");
+      }
+
+      updateHeaderAndProgress();
+    }
+
+    function chooseOption(idx) {
+      selections[qIndex] = idx;
+      renderQuestion();
+    }
+
+    function prevQuestion() {
+      if (qIndex > 0) {
+        qIndex--;
+        renderQuestion();
+      }
+    }
+
+    function nextOrFinish() {
+      const qs = getQuestions();
+      if (qIndex < qs.length - 1) {
+        qIndex++;
+        renderQuestion();
+      } else {
+        showSummary();
+      }
+    }
+
+    function showSummary() {
+      const { score, maxScore } = computeScore();
+      const pct = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
+      const usedTime = formatHMS(elapsedSec);
+
+      document.getElementById("questionCard").classList.add("hidden");
+      document.getElementById("summaryCard").classList.remove("hidden");
+      document.getElementById("summaryDayLabel").textContent = `Day${currentTrial}`;
+      document.getElementById("summaryScoreText").textContent = `${score}/${maxScore} (${pct}%)`;
+      document.getElementById("summaryUsedTime").textContent = usedTime;
+
+      const nextParams = new URLSearchParams({
+        code: stuCode,
+        name: stuName,
+        game: GAME_CODE,
+        level: String(LEVEL_NUM + 1),
+        trial: String(currentTrial),
+        day: `Day${currentTrial}`,
+        sheetId: SHEET_ID
+      });
+      document.getElementById("nextLevelLink").href = `26-27_T2_S5_${GAME_CODE}_L${LEVEL_NUM + 1}.html?${nextParams.toString()}`;
+
+      if (!submittedOnce) {
+        submitLevelResult(false);
+      }
+    }
+
+    async function submitLevelResult(manualClick) {
+      if (submittedOnce && !manualClick) return;
+      const { score, maxScore } = computeScore();
+      const usedTime = formatHMS(elapsedSec);
+      const statusBox = document.getElementById("submitStatusBox");
+      statusBox.textContent = "Submitting trial result to Google Sheet...";
+
+      const payload = {
+        action: "saveGameRecord",
+        submittedDate: getTodayDDMMMYY(),
+        submittedTime: getNowTimeHHMMSS(),
+        shortCode: stuCode,
+        studentName: stuName,
+        gameCode: GAME_CODE,
+        activityCode: ACTIVITY_CODE,
+        medium: "EN",
+        level: LEVEL_NUM,
+        levelTag: `Level${LEVEL_NUM}-${GAME_CODE}-${ACTIVITY_CODE}`,
+        dayLabel: `Day${currentTrial}`,
+        trial: currentTrial,
+        score: score,
+        maxScore: maxScore,
+        elapsedSeconds: elapsedSec,
+        usedTime: usedTime,
+        school: "PUPS Anjalam Melur"
+      };
+
+      try {
+        const res = await fetch(GAS_WEBAPP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        submittedOnce = true;
+        if (data && data.duplicateToday) {
+          statusBox.className = "rounded-xl p-3 text-xs sm:text-sm font-bold bg-amber-500/15 border border-amber-500/40 text-amber-300";
+          statusBox.textContent = data.message || `Day${currentTrial} already submitted today. Retry tomorrow.`;
+        } else if (data && data.ok) {
+          statusBox.className = "rounded-xl p-3 text-xs sm:text-sm font-bold bg-emerald-500/15 border border-emerald-500/40 text-emerald-300";
+          statusBox.textContent = data.message || `Saved ${GAME_CODE} L${LEVEL_NUM} Day${currentTrial} (${score}/${maxScore}) in ${usedTime}.`;
+        } else {
+          statusBox.className = "rounded-xl p-3 text-xs sm:text-sm font-bold bg-rose-500/15 border border-rose-500/40 text-rose-300";
+          statusBox.textContent = `Could not confirm save: ${(data && data.error) || "Unknown error"}`;
+        }
+      } catch (err) {
+        statusBox.className = "rounded-xl p-3 text-xs sm:text-sm font-bold bg-amber-500/15 border border-amber-500/40 text-amber-300";
+        statusBox.textContent = "Network/CORS note while sending. Check Sheet or click Save Result to Sheet again.";
+      }
+    }
+
+    (function initLevel6() {
+      selectTrial(currentTrial);
+      timerInterval = setInterval(() => {
+        elapsedSec++;
+        document.getElementById("headerTimer").textContent = formatHMS(elapsedSec);
+      }, 1000);
+    })();
+  </script>
+</body>
+</html>
